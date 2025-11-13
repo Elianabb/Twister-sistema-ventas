@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Twister - Sistema de Ventas'">Twister - Sistema de Ventas</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- App CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="style.css">
+    <style>
+        /* ESTILOS MÍNIMOS DE SEGURIDAD EN CASO DE QUE NO CARGUE style.css */
+        body{font-family:Verdana, Geneva, Tahoma, sans-serif;margin:0;background:#121212;color:#fff;display:flex;flex-direction:column;min-height:100vh;}
+        header{background:#1f1f1f;padding:16px;text-align:center;}
+        header img{max-width:180px;height:auto;}
+        nav ul{list-style:none;padding:0;margin:12px 0;display:flex;justify-content:center;gap:24px;}
+        nav ul li a{color:#ff4757;text-decoration:none;font-weight:bold;cursor:pointer;}
+        .container{display:flex;flex:1;width:100%;max-width:1400px;margin:0 auto;}
+        aside.sidebar{background:#181818;width:220px;flex-shrink:0;padding:16px;position:sticky;top:0;height:calc(100vh - 32px);overflow-y:auto;}
+        aside.sidebar ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+        aside.sidebar li a{display:block;padding:8px 12px;color:#ccc;text-decoration:none;border-radius:4px;}
+        aside.sidebar li a:hover,.active-link{background:#333;color:#fff;}
+        main{flex-grow:1;padding:24px;}
+        .form-container{display:none;max-width:600px;}
+        .form-container.active{display:block;}
+        input,select,button{width:100%;padding:8px;margin-bottom:10px;border-radius:4px;border:1px solid #333;box-sizing:border-box;background:#1f1f1f;color:#fff;}
+        button{background:#ff4757;border:none;cursor:pointer;}
+        button:hover{background:#e84118;}
+        table{width:100%;border-collapse:collapse;margin-top:20px;font-size:.95rem;}
+        th,td{border:1px solid #333;padding:8px;text-align:left;}
+        th{background:#2b2b2b;}
+        .chat-btn{position:fixed;bottom:24px;right:24px;background:#ff4757;color:#fff;padding:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;box-shadow:0 0 10px rgba(0,0,0,.5);}
+        .footer{background:#1f1f1f;padding:40px 16px;margin-top:auto;}
+        .footer-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;max-width:1400px;margin:0 auto;}
+        .footer-section h3{margin-top:0;color:#81ff47;}
+        .footer-bottom{text-align:center;margin-top:24px;font-size:.85rem;color:#aaa;}
+        .imagenes-header img{max-width:80px;margin:4px;}
+        @media(max-width:768px){
+            .container{flex-direction:column;}
+            aside.sidebar{width:100%;height:auto;position:relative;}
+            main{margin-left:0;}
+        }
+        body.light-mode{background:#fafafa;color:#111;}
+        body.light-mode header{background:#a5c7aa;}
+        body.light-mode aside.sidebar{background:#f4f4f4;color:#111;}
+        body.light-mode aside.sidebar li a{color:#111;}
+        body.light-mode aside.sidebar li a:hover{background:#ddd;color:#111;}
+        body.light-mode input,body.light-mode select{background:#fff;color:#111;border:1px solid #ccc;}
+        body.light-mode button{background:#007bff;}
+        body.light-mode button:hover{background:#0069d9;}
+        body.light-mode th{background:#eee;}
+    </style>
+</head>
+<body>
+<button id="toggle-theme" title="Cambiar tema" style="position:fixed;top:16px;right:16px;z-index:999;">🌙</button>
+
+<header>
+    <div>
+        <img src="Imagen1.png" alt="Logo Discoteca" th:src="@{/images/Imagen1.png}">
+    </div>
+    <div class="imagenes-header">
+        <img src="fondo.jpg" alt="icono 2" th:src="@{/images/v1.jpg}">
+        <img src="v2.jpg" alt="icono 3" th:src="@{/images/v2.jpg}">
+        <img src="v4.jpg" alt="icono 4" th:src="@{/images/v4.jpg}">
+    </div>
+    <h1>TWISTER</h1>
+    <nav>
+        <ul>
+            <li><a id="showRegistro">Registrarse</a></li>
+            <li><a id="showLogin">Iniciar Sesión</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <ul>
+            <li><a id="showProductos"><i class="fa-solid fa-boxes-stacked"></i> Productos</a></li>
+            <li><a id="showVentas"><i class="fa-solid fa-cash-register"></i> Registro de ventas</a></li>
+            <li><a id="showReportes"><i class="fa-solid fa-chart-line"></i> Reportes</a></li>
+            <li><a id="showPerfil"><i class="fa-solid fa-user"></i> Perfil</a></li>
+        </ul>
+    </aside>
+
+    <main>
+        <!-- Formulario de Registro de Empleado -->
+        <div id="registroForm" class="form-container">
+            <h2>Registrar Empleado</h2>
+            <form id="formRegistro">
+                <input type="text" id="regNombre" placeholder="Nombre" required>
+                <input type="password" id="regPassword" placeholder="Contraseña" required>
+                <button type="submit">Registrar</button>
+            </form>
+            <div id="registroMessage"></div>
+        </div>
+
+        <!-- Formulario de Inicio de Sesión Spring Security -->
+        <div id="loginForm" class="form-container">
+            <h2>Inicio de Sesión</h2>
+            <!-- IMPORTANTE: Spring Security por defecto espera username/password en /login (POST) -->
+            <form id="formLogin" method="post" th:action="@{/login}" action="/login">
+                <input type="text" id="loginUsername" name="username" placeholder="Usuario" required>
+                <input type="password" id="loginPassword" name="password" placeholder="Contraseña" required>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+            <div id="loginMessage"></div>
+        </div>
+
+        <!-- Registro de Venta -->
+        <div id="ventasForm" class="form-container">
+            <h2>Registrar Venta</h2>
+            <form id="formVenta">
+                <label for="ventaFecha">Fecha:</label>
+                <input type="date" id="ventaFecha" required>
+
+                <div class="form-group">
+                    <label for="ventaProducto">Producto:</label>
+                    <select id="ventaProducto" required>
+                        <option value="">Cargando productos...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ventaCantidad">Cantidad:</label>
+                    <input type="number" id="ventaCantidad" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ventaPrecio">Precio unitario (opcional, si quieres override):</label>
+                    <input type="number" step="0.01" id="ventaPrecio" placeholder="Se tomará el precio del producto si se deja vacío">
+                </div>
+
+                <button type="submit">Registrar venta</button>
+            </form>
+
+            <h3>Ventas registradas</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cant.</th>
+                        <th>Precio Unit.</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaVentas"></tbody>
+            </table>
+            <p><strong>Total vendido:</strong> $<span id="totalVentas">0</span></p>
+        </div>
+
+        <!-- Lista de Productos -->
+        <div id="productosForm" class="form-container">
+            <h2>Productos</h2>
+            <form id="formProducto">
+                <input type="text" id="prodNombre" placeholder="Nombre del producto" required>
+                <input type="number" id="prodCantidad" placeholder="Cantidad inicial" min="0" required>
+                <input type="number" step="0.01" id="prodPrecio" placeholder="Precio" min="0" required>
+                <button type="submit">Guardar Producto</button>
+            </form>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            </table>
+        </div>
+
+        <!-- Reportes -->
+        <div id="reportesForm" class="form-container">
+            <h2>Reportes</h2>
+            <p>(Implementación futura) Reportes mensuales, por producto, por empleado.</p>
+        </div>
+
+        <!-- Perfil -->
+        <div id="perfilForm" class="form-container">
+            <h2>Mi Perfil</h2>
+            <p>(Implementación futura) Datos del usuario autenticado.</p>
+        </div>
+    </main>
+</div>
+
+<a href="#soporte" class="chat-btn" title="Soporte">
+    <i class="fas fa-comment-dots"></i>
+</a>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section contact-info">
+            <h3>Contacto</h3>
+            <p><i class="fas fa-map-marker-alt"></i> Barrio Las Orquídeas, La Victoria, Nariño</p>
+            <p><i class="fas fa-phone"></i> +57 321 620 0131</p>
+            <p><i class="fas fa-envelope"></i> contacto@twister.com</p>
+            <p><i class="fas fa-clock"></i> Domingos: 7:00 pm - 1:00 am</p>
+        </div>
+        <div class="footer-section social-media">
+            <h3>Síguenos</h3>
+            <div class="social-icons">
+                <a href="https://facebook.com/twister" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://instagram.com/twister" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/twister" target="_blank"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+        <div class="footer-section newsletter">
+            <h3>Contáctanos</h3>
+            <form action="#">
+                <input type="email" placeholder="Tu correo" required>
+                <button type="submit">Enviar</button>
+            </form>
+        </div>
+        <div class="footer-section language">
+            <h3>Idioma</h3>
+            <select name="language" id="language">
+                <option value="es" selected>Español</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 TWISTER. Todos los derechos reservados.</p>
+        <p><a href="#">Política de privacidad</a> | <a href="#">Términos y condiciones</a></p>
+    </div>
+</footer>
+
+<script>
+// ---- UTIL ----
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function showForm(id){
+    $$('.form-container').forEach(f => f.classList.remove('active'));
+    const el = document.getElementById(id);
+    if(el) el.classList.add('active');
+}
+
+// ---- NAV HANDLERS ----
+$('#showRegistro').addEventListener('click',()=>showForm('registroForm'));
+$('#showLogin').addEventListener('click',()=>showForm('loginForm'));
+$('#showProductos').addEventListener('click',()=>{showForm('productosForm');loadProductos();});
+$('#showVentas').addEventListener('click',()=>{showForm('ventasForm');loadProductos();loadVentas();});
+$('#showReportes').addEventListener('click',()=>showForm('reportesForm'));
+$('#showPerfil').addEventListener('click',()=>showForm('perfilForm'));
+
+// ---- THEME TOGGLE ----
+const toggleBtn = document.getElementById('toggle-theme');
+toggleBtn.addEventListener('click', () => {
+  document.body.classList.toggle('light-mode');
+  toggleBtn.textContent = document.body.classList.contains('light-mode') ? '🌞' : '🌙';
+});
+
+// ---- API BASE ----
+const API = {
+  productos: '/producto',
+  empleados: '/empleado',
+  ventas: '/ventas'
+};
+$('#formRegistro').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nombre = $('#regNombre').value.trim();
+  const contrasena = $('#regPassword').value.trim(); // sin ñ y sin error de referencia
+
+  if(!nombre || !contrasena){return;}
+
+  try{
+    const resp = await fetch(API.empleados,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        nombre: nombre,
+        contrasena: contrasena // coincide con la entidad en backend
+      })
+    });
+
+    if(!resp.ok){
+      const txt = await resp.text();
+      throw new Error('Error al registrar empleado: ' + txt);
+    }
+
+    $('#registroMessage').textContent='Empleado registrado correctamente.';
+    e.target.reset();
+    showForm('loginForm');
+  }catch(err){
+    console.error(err);
+    $('#registroMessage').textContent=err.message;
+  }
+});
+
+
+
+
+// ---- LOGIN ----
+// Nota: Usamos submit del form real; aquí interceptamos sólo para demo si quieres sin redirección
+$('#formLogin').addEventListener('submit',(e)=>{
+  // No preventDefault para permitir Spring Security procesar /login
+  // Si quieres manejar con fetch, descomenta y ajusta SecurityConfig para JSON login
+  // e.preventDefault();
+  // TODO opcional: fetch('/login', ...)
+});
+
+// ---- PRODUCTOS CRUD ----
+async function loadProductos(){
+  try{
+    const resp = await fetch(API.productos);
+    if(!resp.ok) throw new Error('No se pudo obtener productos');
+    const data = await resp.json();
+    renderProductosTable(data);
+    fillProductoSelect(data);
+  }catch(err){
+    console.error(err);
+  }
+}
+
+function renderProductosTable(productos){
+  const tbody = $('#tablaProductos');
+  if(!tbody) return;
+  tbody.innerHTML = productos.map(p => `
+    <tr data-id="${p.id}">
+      <td>${p.nombre}</td>
+      <td>${p.cantidad}</td>
+      <td>$${Number(p.precio).toLocaleString()}</td>
+      <td>
+        <button type="button" data-action="edit" data-id="${p.id}">Editar</button>
+        <button type="button" data-action="delete" data-id="${p.id}">Eliminar</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function fillProductoSelect(productos){
+  const sel = $('#ventaProducto');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Selecciona una bebida</option>' + productos.map(p => `
+    <option value="${p.id}" data-precio="${p.precio}">${p.nombre}</option>
+  `).join('');
+}
+
+// Crear producto
+$('#formProducto').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nombre = $('#prodNombre').value.trim();
+  const cantidad = parseInt($('#prodCantidad').value,10)||0;
+  const precio = parseFloat($('#prodPrecio').value)||0;
+  try{
+    const resp = await fetch(API.productos,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nombre:nombre,cantidad:cantidad,precio:precio})
+    });
+    if(!resp.ok) throw new Error('Error al guardar producto');
+    e.target.reset();
+    loadProductos();
+  }catch(err){
+    alert(err.message);
+  }
+});
+
+// Delegación eventos tabla productos (edit/delete TODO)
+document.addEventListener('click',async(e)=>{
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  const action = btn.getAttribute('data-action');
+  const id = btn.getAttribute('data-id');
+  if(action==='delete'){
+    if(!confirm('¿Eliminar producto?')) return;
+    try{
+      const resp = await fetch(`${API.productos}/${id}`,{method:'DELETE'});
+      if(!resp.ok) throw new Error('No se eliminó');
+      loadProductos();
+    }catch(err){alert(err.message);}
+  }
+  if(action==='edit'){
+    // TODO: cargar datos y permitir edición (puede ser modal)
+    alert('Función de edición pendiente.');
+  }
+});
+
+// ---- VENTAS ----
+$('#formVenta').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fecha = $('#ventaFecha').value;
+  const productoId = $('#ventaProducto').value;
+  const cant = parseInt($('#ventaCantidad').value,10)||0;
+  let precio = $('#ventaPrecio').value;
+  if(!precio){
+    // Tomar precio del option seleccionado
+    const opt = $('#ventaProducto').selectedOptions[0];
+    precio = opt ? opt.dataset.precio : 0;
+  }
+  precio = parseFloat(precio)||0;
+  const total = cant * precio;
+
+  try{
+    const resp = await fetch(API.ventas,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        producto:productoId, // backend puede aceptar id o nombre; ajusta en controller
+        cantidad:cant,
+        preciounitario:precio,
+        total:total,
+        fecha:fecha
+      })
+    });
+    if(!resp.ok) throw new Error('Error al registrar venta');
+    e.target.reset();
+    loadVentas();
+  }catch(err){
+    alert(err.message);
+  }
+});
+
+async function loadVentas(){
+  try{
+    const resp = await fetch(API.ventas);
+    if(!resp.ok) throw new Error('No se pudo obtener ventas');
+    const data = await resp.json();
+    renderVentasTable(data);
+  }catch(err){console.error(err);}
+}
+
+function renderVentasTable(ventas){
+  const tbody = $('#tablaVentas');
+  if(!tbody) return;
+  let total = 0;
+  tbody.innerHTML = ventas.map(v => {
+    const t = Number(v.total || (v.cantidad * v.preciounitario));
+    total += t;
+    return `
+      <tr>
+        <td>${v.fecha || ''}</td>
+        <td>${v.producto || ''}</td>
+        <td>${v.cantidad}</td>
+        <td>$${Number(v.preciounitario).toLocaleString()}</td>
+        <td>$${Number(t).toLocaleString()}</td>
+      </tr>`;
+  }).join('');
+  $('#totalVentas').textContent = total.toLocaleString();
+}
+
+// ---- INICIAL ----
+showForm('registroForm'); // Primero registro, luego login, como pediste.
+</script>
+</body>
+</html>
