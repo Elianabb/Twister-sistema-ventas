@@ -1,0 +1,15 @@
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/DiscoApplication.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/config/CorsConfig.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/config/SecurityConfig.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/controller/AuthController.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/controller/DetalleVentaController.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/controller/EmpleadoController.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/controller/ProductoController.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/dto/LoginRequest.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/exception/ValidationExceptionHandler.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/model/DetalleVenta.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/model/Empleado.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/model/Producto.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/repository/DetalleVentaRepository.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/repository/EmpleadoRepository.java
+/Users/andreabenavides/Documents/Repositorio D/Discoteca Twister/Backend/src/main/java/com/example/disco/repository/ProductoRepository.java
